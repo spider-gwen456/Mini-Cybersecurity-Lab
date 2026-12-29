@@ -1,0 +1,3265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaseBoard | Security Investigation Lab</title>
+
+<style>
+:root {
+    --bg:#080d0e;
+    --surface:#10191a;
+    --surface2:#152122;
+    --border:#263b3b;
+    --text:#e7eeee;
+    --muted:#91a5a3;
+    --green:#16a078;
+    --greenLight:#38c99b;
+    --red:#e46e75;
+    --yellow:#e6bd65;
+    --blue:#70a9d6;
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+
+body {
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,"Segoe UI",sans-serif;
+    min-height:100vh;
+}
+
+button,input,select {font:inherit}
+button {cursor:pointer}
+.hidden {display:none!important}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:21px;
+    font-weight:750;
+}
+
+.brand-icon {
+    width:39px;
+    height:39px;
+    display:grid;
+    place-items:center;
+    background:#0d4538;
+    color:var(--greenLight);
+    border:1px solid #176b53;
+    border-radius:11px;
+}
+
+.muted {color:var(--muted);line-height:1.7}
+.success-text {color:var(--greenLight)}
+.danger-text {color:var(--red)}
+.warning-text {color:var(--yellow)}
+.blue-text {color:var(--blue)}
+.error {color:var(--red);font-size:13px;margin-top:13px}
+
+.primary-btn {
+    background:var(--green);
+    color:white;
+    border:1px solid #20b88a;
+    border-radius:8px;
+    padding:12px 18px;
+    font-weight:650;
+    transition:.2s;
+}
+
+.primary-btn:hover {
+    background:#118663;
+    transform:translateY(-1px);
+}
+
+.primary-btn:disabled {
+    opacity:.55;
+    cursor:not-allowed;
+    transform:none;
+}
+
+.secondary-btn {
+    background:#152525;
+    color:#c7d9d4;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:11px 16px;
+    font-weight:600;
+}
+
+.secondary-btn:hover {border-color:var(--green)}
+
+.text-btn {
+    border:0;
+    background:transparent;
+    color:var(--greenLight);
+    font-size:12px;
+    font-weight:650;
+}
+
+.danger-btn {
+    background:#3b2023;
+    color:#f18b8b;
+    border:1px solid #663337;
+    border-radius:8px;
+    padding:10px 15px;
+}
+
+.eyebrow {
+    color:var(--greenLight);
+    font-size:10px;
+    font-weight:750;
+    letter-spacing:1.5px;
+    margin-bottom:14px;
+}
+
+/* ==========================================
+   INTRO
+========================================== */
+
+#introView {
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    padding:35px 7%;
+    position:relative;
+    overflow:hidden;
+    background:
+        radial-gradient(circle at 12% 15%,#0c3730 0%,transparent 35%),
+        radial-gradient(circle at 88% 85%,#102b30 0%,transparent 35%),
+        var(--bg);
+}
+
+#introView::before,
+#introView::after {
+    content:"";
+    position:absolute;
+    width:350px;
+    height:350px;
+    border-radius:50%;
+    filter:blur(90px);
+    opacity:.12;
+    pointer-events:none;
+    animation:floatGlow 9s ease-in-out infinite alternate;
+}
+
+#introView::before {
+    background:#16a078;
+    top:-180px;
+    left:25%;
+}
+
+#introView::after {
+    background:#247d91;
+    bottom:-200px;
+    right:10%;
+    animation-delay:2s;
+}
+
+@keyframes floatGlow {
+    from {transform:translate(0,0) scale(.9)}
+    to {transform:translate(45px,35px) scale(1.2)}
+}
+
+.intro-container {
+    width:100%;
+    max-width:1250px;
+    margin:auto;
+    position:relative;
+    z-index:1;
+}
+
+.intro-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:55px;
+    animation:fadeDown .7s ease both;
+}
+
+.intro-version {
+    font-size:11px;
+    color:var(--muted);
+    border:1px solid var(--border);
+    padding:8px 13px;
+    border-radius:20px;
+}
+
+.intro-layout {
+    display:grid;
+    grid-template-columns:1.05fr .95fr;
+    gap:75px;
+    align-items:center;
+}
+
+.intro-left {
+    animation:fadeUp .8s .1s ease both;
+}
+
+.intro-left h1 {
+    font-size:clamp(38px,5vw,62px);
+    line-height:1.08;
+    letter-spacing:-2px;
+    margin-bottom:22px;
+}
+
+.intro-left h1 span {color:var(--greenLight)}
+
+.intro-description {
+    color:#a8b9b6;
+    font-size:15px;
+    line-height:1.9;
+    max-width:540px;
+}
+
+.intro-meta {
+    display:flex;
+    gap:30px;
+    margin-top:35px;
+    flex-wrap:wrap;
+}
+
+.intro-meta div {
+    border-left:2px solid var(--green);
+    padding-left:12px;
+}
+
+.intro-meta strong {
+    display:block;
+    font-size:17px;
+}
+
+.intro-meta span {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:5px;
+    display:block;
+}
+
+.intro-right {
+    border-left:1px solid var(--border);
+    padding-left:42px;
+    animation:fadeUp .8s .25s ease both;
+}
+
+.intro-right h2 {
+    font-size:20px;
+    margin-bottom:28px;
+}
+
+.objective-list {
+    display:grid;
+    gap:21px;
+}
+
+.objective {
+    display:grid;
+    grid-template-columns:28px 1fr;
+    gap:13px;
+    align-items:start;
+    opacity:0;
+    animation:fadeUp .55s ease forwards;
+}
+
+.objective:nth-child(1) {animation-delay:.35s}
+.objective:nth-child(2) {animation-delay:.48s}
+.objective:nth-child(3) {animation-delay:.61s}
+.objective:nth-child(4) {animation-delay:.74s}
+
+.objective-number {
+    color:var(--greenLight);
+    font-size:12px;
+    font-weight:750;
+    padding-top:2px;
+}
+
+.objective h3 {
+    font-size:14px;
+    margin-bottom:5px;
+}
+
+.objective p {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+}
+
+.intro-footer {
+    margin-top:45px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    border-top:1px solid var(--border);
+    padding-top:22px;
+    animation:fadeUp .7s .8s ease both;
+}
+
+.intro-footer p {
+    color:var(--muted);
+    font-size:11px;
+}
+
+@keyframes fadeUp {
+    from {opacity:0;transform:translateY(22px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+@keyframes fadeDown {
+    from {opacity:0;transform:translateY(-15px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+/* ==========================================
+   LOGIN
+========================================== */
+
+#loginView,#gateView {
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:35px;
+    background:
+        radial-gradient(circle at 15% 15%,#0c3730 0%,transparent 35%),
+        radial-gradient(circle at 85% 85%,#102b30 0%,transparent 35%),
+        var(--bg);
+}
+
+.login-card {
+    width:100%;
+    max-width:1000px;
+    min-height:490px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    background:#10191af5;
+    border:1px solid var(--border);
+    border-radius:19px;
+    overflow:hidden;
+    box-shadow:0 25px 80px #0008;
+    animation:fadeUp .6s ease both;
+}
+
+.login-info {
+    padding:42px;
+    background:
+        radial-gradient(circle at 10% 90%,#0c4035,transparent 60%),
+        #0c1516;
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
+
+.login-info h1 {
+    font-size:32px;
+    line-height:1.2;
+    margin:35px 0 15px;
+}
+
+.login-info h1 span {color:var(--greenLight)}
+
+.login-info-description {
+    color:#a8b9b6;
+    font-size:13px;
+    line-height:1.9;
+    max-width:360px;
+}
+
+.login-feature-list {
+    display:grid;
+    gap:17px;
+    margin-top:35px;
+}
+
+.login-feature {
+    display:flex;
+    gap:12px;
+    align-items:center;
+    color:#c3d4d0;
+    font-size:12px;
+}
+
+.feature-dot {
+    width:8px;
+    height:8px;
+    flex-shrink:0;
+    background:var(--greenLight);
+    border-radius:50%;
+    box-shadow:0 0 12px #38c99b88;
+}
+
+.login-info-footer {
+    color:#708582;
+    font-size:11px;
+    line-height:1.7;
+}
+
+.login-form-area {
+    padding:42px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.login-form-area h2 {
+    font-size:25px;
+    margin-bottom:9px;
+}
+
+.login-form-area > .muted {
+    font-size:13px;
+}
+
+.login-phase {
+    margin-top:20px;
+    padding:13px 15px;
+    background:#102524;
+    border:1px solid #24504a;
+    border-radius:9px;
+    color:#b9d4cd;
+    font-size:12px;
+    line-height:1.7;
+}
+
+.field {margin-top:21px}
+
+.field label {
+    display:block;
+    font-size:12px;
+    margin-bottom:9px;
+    color:#c4d3d1;
+}
+
+.field input,.mission-input,.select-input {
+    width:100%;
+    padding:13px 14px;
+    color:var(--text);
+    background:#0b1314;
+    border:1px solid var(--border);
+    border-radius:8px;
+    outline:none;
+    transition:.2s;
+}
+
+.field input:focus,.mission-input:focus,.select-input:focus {
+    border-color:var(--green);
+    box-shadow:0 0 0 3px #16a07818;
+}
+
+.login-form-area .primary-btn {
+    width:100%;
+    margin-top:24px;
+}
+
+.demo-box {
+    margin-top:23px;
+    padding:14px;
+    border:1px solid var(--border);
+    background:#0b1314;
+    border-radius:9px;
+    font-size:12px;
+    line-height:2;
+    color:var(--muted);
+}
+
+.demo-box strong {color:var(--greenLight)}
+
+.demo-accounts {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:5px 15px;
+    margin-top:8px;
+}
+
+.demo-accounts span:last-child {grid-column:1/-1}
+
+.login-back {
+    margin-top:19px;
+    align-self:flex-start;
+}
+
+/* ==========================================
+   INSTRUCTIONS
+========================================== */
+
+.gate-card {
+    width:100%;
+    max-width:690px;
+    padding:36px;
+    background:#10191af5;
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow:0 25px 80px #0008;
+    animation:fadeUp .5s ease both;
+}
+
+.gate-card h1 {
+    font-size:26px;
+    margin-top:20px;
+    margin-bottom:10px;
+}
+
+.gate-card > p {
+    color:#a8b9b6;
+    font-size:14px;
+    line-height:1.8;
+    margin-top:12px;
+}
+
+.gate-instruction {
+    margin:24px 0;
+    padding:19px;
+    background:#102524;
+    border:1px solid #24504a;
+    border-radius:9px;
+}
+
+.gate-instruction strong {
+    color:var(--greenLight);
+    font-size:13px;
+}
+
+.gate-instruction p {
+    margin-top:9px;
+    color:#c4d8d1;
+    font-size:13px;
+    line-height:1.8;
+}
+
+.gate-footer {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-top:24px;
+}
+
+.gate-progress {
+    display:flex;
+    gap:7px;
+    margin-top:24px;
+}
+
+.gate-dot {
+    height:5px;
+    flex:1;
+    border-radius:10px;
+    background:#263b3b;
+}
+
+.gate-dot.done {background:var(--green)}
+.gate-dot.current {background:var(--yellow)}
+
+/* ==========================================
+   APPLICATION
+========================================== */
+
+#appView {min-height:100vh;display:flex}
+
+.sidebar {
+    width:245px;
+    flex-shrink:0;
+    background:#0c1415;
+    border-right:1px solid var(--border);
+    padding:25px 15px;
+    display:flex;
+    flex-direction:column;
+}
+
+.sidebar .brand {padding:0 9px 30px}
+
+.nav-label {
+    padding:12px;
+    color:#657b78;
+    font-size:10px;
+    font-weight:750;
+    letter-spacing:1.4px;
+    text-transform:uppercase;
+}
+
+.nav-btn {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    border:0;
+    background:transparent;
+    color:#a6b7b4;
+    padding:12px;
+    margin:3px 0;
+    text-align:left;
+    border-radius:8px;
+    font-size:13px;
+}
+
+.nav-btn:hover,.nav-btn.active {
+    background:#17312c;
+    color:#58d5aa;
+}
+
+.nav-symbol {width:19px;text-align:center;font-size:16px}
+
+.sidebar-bottom {
+    margin-top:auto;
+    padding:14px 9px 0;
+    border-top:1px solid var(--border);
+}
+
+.user-mini {font-size:13px;font-weight:650}
+.user-role {font-size:11px;color:var(--muted);margin-top:4px}
+
+.logout-btn {
+    margin-top:15px;
+    background:transparent;
+    border:1px solid var(--border);
+    color:#b7c5c3;
+    width:100%;
+    border-radius:7px;
+    padding:9px;
+    font-size:12px;
+}
+
+.main {flex:1;min-width:0;padding:30px 38px}
+
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:30px;
+}
+
+.page-heading {font-size:24px;font-weight:720}
+.page-subtitle {font-size:13px;color:var(--muted);margin-top:7px}
+
+.status-pill {
+    padding:7px 11px;
+    background:#10352b;
+    color:#54d4a5;
+    border:1px solid #1c6049;
+    border-radius:30px;
+    font-size:11px;
+    font-weight:650;
+}
+
+.page {display:none}
+.page.active {display:block}
+
+/* DASHBOARD */
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:17px;
+}
+
+.card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:20px;
+}
+
+.stat-label {color:var(--muted);font-size:12px}
+.stat-number {font-size:28px;font-weight:750;margin-top:12px}
+.section-title {font-size:16px;font-weight:700;margin-bottom:16px}
+.section-gap {margin-top:25px}
+
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;text-align:left;min-width:520px}
+
+th {
+    color:#829794;
+    font-size:11px;
+    font-weight:650;
+    text-transform:uppercase;
+    letter-spacing:.7px;
+    padding:13px 12px;
+    border-bottom:1px solid var(--border);
+}
+
+td {
+    padding:15px 12px;
+    border-bottom:1px solid #1c2b2c;
+    font-size:13px;
+}
+
+tr:last-child td {border-bottom:none}
+
+.severity {
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:11px;
+    background:#26312c;
+}
+
+.severity.High {color:#f18b8b;background:#3b2023}
+.severity.Medium {color:#e6bd65;background:#39301c}
+.severity.Low {color:#65cda4;background:#18372c}
+
+.unauthorized-label {
+    display:inline-block;
+    margin-left:6px;
+    padding:4px 7px;
+    border-radius:5px;
+    background:#3b2023;
+    color:#f18b8b;
+    font-size:10px;
+    font-weight:700;
+}
+
+.unauthorized-row {background:#29171966}
+
+.detail-box {
+    margin-top:18px;
+    padding:18px;
+    background:#0b1415;
+    border:1px solid var(--border);
+    border-radius:10px;
+    line-height:1.9;
+    font-size:13px;
+}
+
+.detail-box h3 {font-size:17px;margin-bottom:10px}
+.detail-box p {margin-top:7px;color:#bdccca}
+
+.info-banner {
+    padding:17px;
+    background:#102524;
+    border:1px solid #24504a;
+    border-radius:9px;
+    color:#b9d4cd;
+    font-size:13px;
+    line-height:1.8;
+}
+
+.account-row {
+    padding:14px 0;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    font-size:13px;
+}
+
+.account-row:last-child {border:0}
+.account-row span:first-child {color:var(--muted)}
+
+/* ALI ACCESS TEST PANEL */
+
+.access-test-card {
+    margin-top:25px;
+    padding:23px;
+    background:
+        linear-gradient(120deg,#102b27,#10191a 70%);
+    border:1px solid #28604e;
+    border-radius:13px;
+}
+
+.access-test-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.access-test-card h3 {
+    font-size:16px;
+    margin-bottom:8px;
+}
+
+.access-test-card > p {
+    color:#a8b9b6;
+    font-size:12px;
+    line-height:1.8;
+    margin-top:10px;
+}
+
+.test-input-row {
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+}
+
+.test-input-row input {
+    flex:1;
+    min-width:0;
+    padding:12px 14px;
+    color:var(--text);
+    background:#080e0f;
+    border:1px solid var(--border);
+    border-radius:8px;
+    outline:none;
+}
+
+.test-input-row input:focus {
+    border-color:var(--green);
+}
+
+.access-explanation {
+    margin-top:17px;
+    padding:15px;
+    background:#0a1514;
+    border:1px solid var(--border);
+    border-radius:9px;
+    color:#b6c9c4;
+    font-size:12px;
+    line-height:1.8;
+}
+
+.test-result {
+    margin-top:17px;
+    padding:16px;
+    background:#080e0f;
+    border:1px solid var(--border);
+    border-radius:9px;
+    font-size:13px;
+    line-height:1.8;
+}
+
+.test-result pre {
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    font:11px/1.7 Consolas,monospace;
+    color:#b8d8cc;
+    margin-top:12px;
+}
+
+/* REMEDIATION */
+
+.remediation-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:21px;
+    margin-top:15px;
+}
+
+.remediation-card h3 {font-size:15px;margin-bottom:10px}
+
+.remediation-card p {
+    font-size:13px;
+    line-height:1.8;
+    color:#aebfbc;
+    margin-top:8px;
+}
+
+.remediation-card pre {
+    margin-top:13px;
+    padding:15px;
+    overflow-x:auto;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    background:#080e0f;
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:#b9d8ca;
+    font:12px/1.8 Consolas,monospace;
+}
+
+.task-status {
+    display:inline-block;
+    margin-bottom:10px;
+    padding:5px 9px;
+    border-radius:20px;
+    background:#292b20;
+    color:var(--yellow);
+    font-size:10px;
+    font-weight:700;
+}
+
+.task-status.done {
+    background:#15382c;
+    color:var(--greenLight);
+}
+
+.task-action {margin-top:15px}
+.select-input {margin-top:13px}
+
+.check-list {
+    display:grid;
+    gap:13px;
+    margin-top:17px;
+}
+
+.check-item {
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    color:#bdccca;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.check-item input {
+    accent-color:var(--green);
+    margin-top:3px;
+    width:16px;
+    height:16px;
+}
+
+.final-report {
+    padding:18px;
+    border:1px solid #24504a;
+    background:#102524;
+    border-radius:9px;
+    margin-top:18px;
+}
+
+.final-report h3 {color:var(--greenLight)}
+.final-report p {font-size:13px;line-height:1.8;margin-top:9px;color:#c4d8d1}
+
+.mcq-option {
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    margin-top:10px;
+    color:#c4d8d1;
+    font-size:13px;
+}
+
+.mcq-option input {accent-color:var(--green);margin-top:3px}
+
+.lab-completed-banner {
+    padding:14px 17px;
+    border:1px solid #1c6049;
+    background:#10352b;
+    color:var(--greenLight);
+    border-radius:9px;
+    font-size:13px;
+    line-height:1.7;
+    margin-bottom:20px;
+}
+
+@media(max-width:950px) {
+    .sidebar {width:200px}
+    .main {padding:25px 20px}
+    .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .intro-layout {gap:35px}
+    .intro-right {padding-left:25px}
+    .login-info,.login-form-area {padding:30px}
+}
+
+@media(max-width:700px) {
+    #introView {padding:25px}
+    .intro-header {margin-bottom:35px}
+    .intro-layout {grid-template-columns:1fr;gap:35px}
+    .intro-right {border-left:0;padding-left:0}
+    .intro-footer {align-items:flex-start;flex-direction:column}
+    .intro-left h1 {font-size:39px}
+    #loginView,#gateView {padding:18px}
+    .login-card {grid-template-columns:1fr}
+    .login-info {padding:25px;border-right:0;border-bottom:1px solid var(--border)}
+    .login-info h1 {font-size:26px;margin:20px 0 10px}
+    .login-feature-list {grid-template-columns:1fr 1fr;margin-top:20px}
+    .login-info-footer {margin-top:25px}
+    .login-form-area {padding:25px}
+    #appView {display:block}
+    .sidebar {width:100%;padding:12px}
+    .sidebar .brand {padding-bottom:12px}
+    .sidebar nav {display:flex;overflow-x:auto}
+    .nav-label,.sidebar-bottom {display:none}
+    .nav-btn {white-space:nowrap}
+    .main {padding:22px 14px}
+    .grid {grid-template-columns:1fr}
+    .topbar {align-items:flex-start}
+    .gate-card {padding:23px}
+    .test-input-row {flex-direction:column}
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation-duration:.01ms!important;
+        animation-iteration-count:1!important;
+        scroll-behavior:auto!important;
+        transition-duration:.01ms!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ==========================================
+     INTRO
+========================================== -->
+
+<section id="introView">
+    <div class="intro-container">
+
+        <header class="intro-header">
+            <div class="brand">
+                <div class="brand-icon">⌘</div>
+                <span>CaseBoard</span>
+            </div>
+            <span class="intro-version">CYBERSECURITY LAB · 2026</span>
+        </header>
+
+        <div class="intro-layout">
+
+            <div class="intro-left">
+                <div class="eyebrow">ACCESS CONTROL INVESTIGATION</div>
+
+                <h1>Investigate.<br>Identify.<br><span>Secure.</span></h1>
+
+                <p class="intro-description">
+                    Welcome to CaseBoard, an interactive cybersecurity
+                    investigation lab designed to demonstrate how broken
+                    access control can expose sensitive investigation records.
+                    Work through different user roles, reproduce the issue,
+                    and assess the recommended security controls.
+                </p>
+
+                <div class="intro-meta">
+                    <div>
+                        <strong>03</strong>
+                        <span>User Roles</span>
+                    </div>
+                    <div>
+                        <strong>05</strong>
+                        <span>Investigation Phases</span>
+                    </div>
+                    <div>
+                        <strong>01</strong>
+                        <span>Security Incident</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="intro-right">
+                <div class="eyebrow">LAB OBJECTIVES</div>
+                <h2>What you will accomplish</h2>
+
+                <div class="objective-list">
+
+                    <div class="objective">
+                        <span class="objective-number">01</span>
+                        <div>
+                            <h3>Understand Authentication</h3>
+                            <p>
+                                Sign in through different accounts and
+                                explore role-based access to investigation records.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="objective">
+                        <span class="objective-number">02</span>
+                        <div>
+                            <h3>Reproduce Broken Access Control</h3>
+                            <p>
+                                Test whether an Analyst can access another
+                                employee's investigation record.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="objective">
+                        <span class="objective-number">03</span>
+                        <div>
+                            <h3>Investigate the Root Cause</h3>
+                            <p>
+                                Review the incident and identify the missing
+                                authorization and ownership checks.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="objective">
+                        <span class="objective-number">04</span>
+                        <div>
+                            <h3>Assess the Remediation</h3>
+                            <p>
+                                Review the recommended fix and complete
+                                the security verification assessment.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <footer class="intro-footer">
+            <p>Educational environment · Authorized local testing only</p>
+            <button class="primary-btn" id="startLab">
+                Continue to Lab →
+            </button>
+        </footer>
+
+    </div>
+</section>
+
+
+<!-- ==========================================
+     LOGIN
+========================================== -->
+
+<section id="loginView" class="hidden">
+
+    <div class="login-card">
+
+        <div class="login-info">
+
+            <div>
+                <div class="brand">
+                    <div class="brand-icon">⌘</div>
+                    <span>CaseBoard</span>
+                </div>
+
+                <div class="eyebrow" style="margin-top:55px">
+                    SECURE INVESTIGATION WORKSPACE
+                </div>
+
+                <h1>Every access<br>request tells a <span>story.</span></h1>
+
+                <p class="login-info-description">
+                    Authenticate to enter the investigation workspace.
+                    Your account role determines which records and
+                    security functions are available to you.
+                </p>
+
+                <div class="login-feature-list">
+                    <div class="login-feature">
+                        <span class="feature-dot"></span>
+                        JWT-based authentication
+                    </div>
+
+                    <div class="login-feature">
+                        <span class="feature-dot"></span>
+                        Role-based workspace
+                    </div>
+
+                    <div class="login-feature">
+                        <span class="feature-dot"></span>
+                        Access-control investigation
+                    </div>
+
+                    <div class="login-feature">
+                        <span class="feature-dot"></span>
+                        Security remediation assessment
+                    </div>
+                </div>
+            </div>
+
+            <div class="login-info-footer">
+                CASEBOARD SECURITY LAB · 2026<br>
+                Authorized educational environment
+            </div>
+
+        </div>
+
+        <div class="login-form-area">
+
+            <div class="eyebrow">ACCOUNT AUTHENTICATION</div>
+
+            <h2>Welcome back</h2>
+
+            <p class="muted">
+                Sign in with your assigned account to continue.
+            </p>
+
+            <div id="loginPhaseNotice" class="login-phase hidden"></div>
+
+            <form id="loginForm">
+
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" type="text"
+                           placeholder="Enter your username" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password"
+                           placeholder="Enter your password" required>
+                </div>
+
+                <button class="primary-btn" type="submit" id="loginBtn">
+                    Sign In
+                </button>
+
+                <p id="loginError" class="error"></p>
+
+            </form>
+
+            <div class="demo-box">
+                <strong>Demo Accounts</strong>
+
+                <div class="demo-accounts">
+                    <span>Analyst: ali / ali123</span>
+                    <span>Analyst: sara / sara123</span>
+                    <span>Supervisor: supervisor / super123</span>
+                </div>
+            </div>
+
+            <button class="text-btn login-back" id="backToIntro">
+                ← Back to Introduction
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     INSTRUCTIONS
+========================================== -->
+
+<section id="gateView" class="hidden">
+
+    <div class="gate-card">
+
+        <div class="brand">
+            <div class="brand-icon">⌘</div>
+            <span>CaseBoard</span>
+        </div>
+
+        <div class="eyebrow" style="margin-top:35px">
+            SEQUENTIAL SECURITY LAB
+        </div>
+
+        <h1 id="gateHeading"></h1>
+        <p id="gateDescription"></p>
+
+        <div class="gate-instruction">
+            <strong id="gateInstructionTitle"></strong>
+            <p id="gateInstructionText"></p>
+        </div>
+
+        <div class="gate-progress">
+            <div class="gate-dot" id="gateDot1"></div>
+            <div class="gate-dot" id="gateDot2"></div>
+            <div class="gate-dot" id="gateDot3"></div>
+        </div>
+
+        <div class="gate-footer">
+            <span class="muted" id="gateStepLabel"
+                  style="font-size:11px"></span>
+
+            <button class="primary-btn" id="gateContinue">
+                Continue to Login
+            </button>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     MAIN APPLICATION
+========================================== -->
+
+<section id="appView" class="hidden">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">⌘</div>
+            <span>CaseBoard</span>
+        </div>
+
+        <div class="nav-label">Workspace</div>
+
+        <nav id="mainNavigation">
+
+            <button class="nav-btn active" data-page="overview">
+                <span class="nav-symbol">▦</span> Overview
+            </button>
+
+            <button class="nav-btn" data-page="investigations">
+                <span class="nav-symbol">◈</span> Investigations
+            </button>
+
+            <button class="nav-btn hidden" id="remediationNav"
+                    data-page="remediation">
+                <span class="nav-symbol">⌁</span> Security Remediation
+            </button>
+
+            <button class="nav-btn" data-page="account">
+                <span class="nav-symbol">◎</span> My Account
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-mini" id="sidebarUsername">User</div>
+            <div class="user-role" id="sidebarRole">Role</div>
+            <button class="logout-btn" id="logoutBtn">Sign Out</button>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <div class="page-heading" id="pageHeading">Overview</div>
+                <div class="page-subtitle" id="pageSubtitle">
+                    Investigation workspace
+                </div>
+            </div>
+            <span class="status-pill">● System Online</span>
+        </header>
+
+        <div id="labCompletedBanner" class="lab-completed-banner hidden">
+            ✓ Lab Completed · All investigation phases have been assessed.
+            You can now sign in with any demo account.
+        </div>
+
+
+        <!-- OVERVIEW -->
+
+        <section id="overviewPage" class="page active">
+
+            <div class="grid">
+
+                <div class="card">
+                    <div class="stat-label">Accessible Cases</div>
+                    <div class="stat-number" id="totalCases">0</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-label">High Severity Cases</div>
+                    <div class="stat-number" id="highCases">0</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-label">Current Role</div>
+                    <div class="stat-number" id="currentRoleStat"
+                         style="font-size:21px">Analyst</div>
+                </div>
+
+            </div>
+
+
+            <!-- ALI'S INTEGRATED VULNERABILITY TEST -->
+
+            <div id="aliAccessPanel" class="access-test-card hidden">
+
+                <div class="access-test-header">
+                    <div>
+                        <div class="eyebrow">STEP 2 · ACCESS CONTROL INVESTIGATION</div>
+                        <h3>Test Investigation Record Access</h3>
+                    </div>
+
+                    <span class="status-pill">Analyst · Ali</span>
+                </div>
+
+                <p>
+                    A security report suggests that an Analyst may be able
+                    to access another employee's investigation record.
+                    Test the vulnerable endpoint using Sara's Case ID.
+                </p>
+
+                <div class="test-input-row">
+                    <input type="number" id="aliCaseId"
+                           min="1" value="2"
+                           placeholder="Enter Case ID">
+
+                    <button class="primary-btn" id="testAliAccess">
+                        Test Access
+                    </button>
+                </div>
+
+                <div class="access-explanation">
+                    <strong class="success-text">What are we testing?</strong><br>
+                    Authentication confirms who you are. Authorization
+                    determines what you are allowed to access.
+
+                    <br><br>
+
+                    In this scenario, Ali is authenticated as an Analyst.
+                    However, he should not be allowed to access Sara's
+                    investigation record because it is assigned to her.
+
+                    <br><br>
+
+                    The vulnerable endpoint may return the record without
+                    checking ownership. This is an example of
+                    <strong>Broken Access Control</strong>.
+                </div>
+
+                <div id="aliTestResult" class="test-result">
+                    <span class="muted">
+                        Enter Case ID 2 and select Test Access to begin.
+                    </span>
+                </div>
+
+            </div>
+
+
+            <div class="card section-gap">
+                <div class="section-title">Recent Investigations</div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Case ID</th>
+                                <th>Investigation</th>
+                                <th>Severity</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overviewCases"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card section-gap">
+                <div class="section-title">Workspace Information</div>
+                <p class="muted" style="font-size:13px">
+                    CaseBoard is an internal investigation management
+                    portal. Access to records is determined by the
+                    authenticated user's role and permissions.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- INVESTIGATIONS -->
+
+        <section id="investigationsPage" class="page">
+
+            <div class="card">
+                <div class="section-title">Investigation Records</div>
+
+                <p class="muted" style="font-size:12px;margin-bottom:17px">
+                    Review investigation records available to your account.
+                </p>
+
+                <div id="unauthorizedNotice" class="info-banner hidden"
+                     style="margin-bottom:17px">
+                    An access-control issue was reproduced. Sara's Case #2
+                    is shown here as a local demonstration record. Its
+                    actual backend assignment remains unchanged.
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Case ID</th>
+                                <th>Title</th>
+                                <th>Severity</th>
+                                <th>Assigned User ID</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="investigationCases"></tbody>
+                    </table>
+                </div>
+
+                <div id="caseDetails" class="detail-box hidden"></div>
+            </div>
+
+        </section>
+
+
+        <!-- SUPERVISOR REMEDIATION -->
+
+        <section id="remediationPage" class="page">
+
+            <div class="info-banner">
+                <strong>Security Incident · CB-2026-001</strong><br>
+                Unauthorized Case Access · High Severity<br>
+                An Analyst accessed an investigation record assigned
+                to another employee.
+            </div>
+
+            <div class="grid section-gap">
+
+                <div class="card">
+                    <div class="stat-label">Incident Status</div>
+                    <div class="stat-number" style="font-size:19px">
+                        <span id="incidentStatus">Open</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-label">Assessment Progress</div>
+                    <div class="stat-number" id="remediationProgress"
+                         style="font-size:24px">0%</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-label">Severity</div>
+                    <div class="stat-number danger-text"
+                         style="font-size:22px">High</div>
+                </div>
+
+            </div>
+
+            <!-- STEP 1 -->
+
+            <div class="remediation-card">
+
+                <span class="task-status" id="triageStatus">PENDING</span>
+
+                <h3>01 · Incident Triage</h3>
+
+                <p>
+                    Review the reported incident and identify the
+                    affected resource, user and security impact.
+                </p>
+
+                <div class="detail-box">
+                    <p><strong>Reported user:</strong> Ali</p>
+                    <p><strong>Intended owner:</strong> Sara</p>
+                    <p><strong>Affected resource:</strong> Case #2</p>
+                    <p><strong>Vulnerability:</strong> Broken Access Control</p>
+                    <p><strong>Evidence:</strong> Vulnerable endpoint returned
+                       HTTP 200 to Ali's request.</p>
+                </div>
+
+                <p>
+                    <strong>Supervisor action:</strong>
+                    Confirm that the incident evidence has been reviewed.
+                </p>
+
+                <div class="task-action">
+                    <button class="primary-btn" id="completeTriage">
+                        Mark Incident Reviewed
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- STEP 2 -->
+
+            <div class="remediation-card">
+
+                <span class="task-status" id="rootStatus">PENDING</span>
+
+                <h3>02 · Root Cause Analysis</h3>
+
+                <p>
+                    The vulnerable endpoint authenticates the user,
+                    but does not check whether the user owns the
+                    requested investigation record.
+                </p>
+
+                <p>Select the root cause identified during your investigation.</p>
+
+                <select id="rootCauseSelect" class="select-input">
+                    <option value="">Select the root cause</option>
+                    <option value="authentication">Authentication failure</option>
+                    <option value="ownership">Missing ownership verification</option>
+                    <option value="database">Database connection failure</option>
+                    <option value="jwt">Expired JWT token</option>
+                </select>
+
+                <div class="task-action">
+                    <button class="primary-btn" id="completeRootCause">
+                        Submit Root Cause
+                    </button>
+                </div>
+
+                <div id="rootCauseFeedback" class="muted"
+                     style="font-size:12px;margin-top:12px"></div>
+
+            </div>
+
+            <!-- STEP 3 -->
+
+            <div class="remediation-card">
+
+                <span class="task-status" id="remediationStatus">PENDING</span>
+
+                <h3>03 · Remediation Plan</h3>
+
+                <p>
+                    Review the recommended security remediation.
+                    In a real production environment, this would be
+                    implemented and reviewed by the development team.
+                </p>
+
+                <div class="detail-box">
+                    <h3>Recommended Remediation</h3>
+
+                    <p>
+                        Enforce server-side role-based and
+                        ownership-based authorization on every
+                        individual case-access request.
+                    </p>
+
+                    <pre>if current_user.role != "Supervisor" and case.assigned_to != current_user.id:
+    raise HTTPException(
+        status_code=403,
+        detail="You are not authorized to access this case"
+    )</pre>
+
+                    <p>
+                        Supervisors retain access to all cases.
+                        Analysts can access only their assigned records.
+                    </p>
+                </div>
+
+                <p>
+                    Review the proposed control and acknowledge that
+                    it addresses the identified root cause.
+                </p>
+
+                <div class="task-action">
+                    <button class="primary-btn" id="completeRemediation">
+                        Acknowledge Remediation Plan
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- STEP 4 -->
+
+            <div class="remediation-card">
+
+                <span class="task-status" id="verificationStatus">PENDING</span>
+
+                <h3>04 · Security Verification</h3>
+
+                <p>
+                    Before reviewing the verification checklist,
+                    answer this question about HTTP authorization responses.
+                </p>
+
+                <div class="detail-box" id="verificationQuestion">
+
+                    <h3>Knowledge Check</h3>
+
+                    <p>
+                        If an Analyst attempts to access a case assigned
+                        to another employee after the ownership check
+                        has been implemented, what should the API return?
+                    </p>
+
+                    <label class="mcq-option">
+                        <input type="radio" name="verificationAnswer"
+                               value="200">
+                        <span>200 OK · Access granted</span>
+                    </label>
+
+                    <label class="mcq-option">
+                        <input type="radio" name="verificationAnswer"
+                               value="401">
+                        <span>401 Unauthorized · Authentication required</span>
+                    </label>
+
+                    <label class="mcq-option">
+                        <input type="radio" name="verificationAnswer"
+                               value="403">
+                        <span>403 Forbidden · Authenticated user lacks permission</span>
+                    </label>
+
+                    <label class="mcq-option">
+                        <input type="radio" name="verificationAnswer"
+                               value="500">
+                        <span>500 Internal Server Error</span>
+                    </label>
+
+                    <button class="primary-btn" id="submitVerificationAnswer"
+                            style="margin-top:16px">
+                        Submit Answer
+                    </button>
+
+                    <p id="mcqFeedback" style="margin-top:12px"></p>
+
+                </div>
+
+                <div id="verificationChecklist" class="hidden">
+
+                    <div class="info-banner" style="margin-top:15px">
+                        These are expected post-remediation results.
+                        This project does not modify the vulnerable
+                        backend endpoint. These checks are an assessment
+                        simulation, not proof of a patched API.
+                    </div>
+
+                    <div class="check-list">
+
+                        <label class="check-item">
+                            <input type="checkbox" class="verification-check"
+                                   value="ali-own">
+                            <span>
+                                Ali accessing his own Case #1 should return
+                                HTTP 200.
+                            </span>
+                        </label>
+
+                        <label class="check-item">
+                            <input type="checkbox" class="verification-check"
+                                   value="ali-other">
+                            <span>
+                                Ali accessing Sara's Case #2 should return
+                                HTTP 403 Forbidden.
+                            </span>
+                        </label>
+
+                        <label class="check-item">
+                            <input type="checkbox" class="verification-check"
+                                   value="sara-own">
+                            <span>
+                                Sara accessing her own Case #2 should return
+                                HTTP 200.
+                            </span>
+                        </label>
+
+                        <label class="check-item">
+                            <input type="checkbox" class="verification-check"
+                                   value="supervisor-all">
+                            <span>
+                                Supervisor accessing Case #2 should return
+                                HTTP 200.
+                            </span>
+                        </label>
+
+                    </div>
+
+                    <div class="task-action">
+                        <button class="primary-btn" id="completeVerification">
+                            Complete Verification Assessment
+                        </button>
+                    </div>
+
+                </div>
+
+                <div id="verificationFeedback" class="muted"
+                     style="font-size:12px;margin-top:12px"></div>
+
+            </div>
+
+            <!-- STEP 5 -->
+
+            <div class="remediation-card">
+
+                <span class="task-status" id="closureStatus">PENDING</span>
+
+                <h3>05 · Incident Documentation & Closure</h3>
+
+                <p>
+                    Review the investigation findings and document
+                    the final assessment.
+                </p>
+
+                <div id="finalReport" class="final-report hidden">
+                    <h3>Incident Assessment Summary</h3>
+                    <p>Incident: Unauthorized Case Access</p>
+                    <p>Root cause: Missing ownership verification.</p>
+                    <p>Recommended control: Server-side role-based and ownership-based authorization.</p>
+                    <p>Verification: Expected access-control criteria reviewed as part of the lab simulation.</p>
+                    <p>Backend status: Intentionally vulnerable endpoint remains unchanged.</p>
+                </div>
+
+                <div class="task-action">
+                    <button class="primary-btn" id="closeIncident" disabled>
+                        Complete Assessment & Close Simulation
+                    </button>
+                </div>
+
+                <p id="closureFeedback" class="muted"
+                   style="font-size:12px;margin-top:12px"></p>
+
+            </div>
+
+            <div id="completedReport" class="final-report hidden">
+                <h3>Assessment Completed</h3>
+                <p>
+                    The Supervisor has completed the incident review,
+                    root cause analysis, remediation assessment and
+                    verification criteria review.
+                </p>
+                <p>
+                    This is a simulated lab completion. The backend
+                    vulnerable endpoint has not been patched.
+                </p>
+                <p>
+                    You can now sign out and access any demo account.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- ACCOUNT -->
+
+        <section id="accountPage" class="page">
+
+            <div class="card" style="max-width:650px">
+                <div class="section-title">Account Information</div>
+
+                <div class="account-row">
+                    <span>Username</span>
+                    <strong id="accountUsername">-</strong>
+                </div>
+
+                <div class="account-row">
+                    <span>Role</span>
+                    <strong id="accountRole">-</strong>
+                </div>
+
+                <div class="account-row">
+                    <span>Authentication</span>
+                    <strong class="success-text">JWT Bearer Token</strong>
+                </div>
+
+                <div class="account-row">
+                    <span>Session Status</span>
+                    <strong class="success-text">Authenticated</strong>
+                </div>
+
+                <div class="account-row">
+                    <span>API Server</span>
+                    <strong>127.0.0.1:8000</strong>
+                </div>
+
+                <div class="account-row">
+                    <span>Lab Status</span>
+                    <strong id="accountLabStatus">In Progress</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</section>
+
+
+<script>
+
+// ==========================================
+// CONFIGURATION & STATE
+// ==========================================
+
+const API_URL = "http://127.0.0.1:8000";
+const PROGRESS_KEY = "caseboard_lab_progress";
+
+let token = sessionStorage.getItem("caseboard_token");
+let currentUser = null;
+let currentCases = [];
+let unauthorizedCase = null;
+
+const DEFAULT_PROGRESS = {
+    stage:0,
+    aliExploitDone:false,
+    triage:false,
+    rootCause:false,
+    remediation:false,
+    verificationQuestionPassed:false,
+    verification:false,
+    verificationChecks:{
+        "ali-own":false,
+        "ali-other":false,
+        "sara-own":false,
+        "supervisor-all":false
+    },
+    closed:false
+};
+
+function loadProgress() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+
+        return {
+            ...DEFAULT_PROGRESS,
+            ...(saved || {}),
+            verificationChecks:{
+                ...DEFAULT_PROGRESS.verificationChecks,
+                ...(saved?.verificationChecks || {})
+            }
+        };
+
+    } catch {
+        return {
+            ...DEFAULT_PROGRESS,
+            verificationChecks:{...DEFAULT_PROGRESS.verificationChecks}
+        };
+    }
+}
+
+let labProgress = loadProgress();
+
+function saveProgress() {
+    localStorage.setItem(PROGRESS_KEY,JSON.stringify(labProgress));
+}
+
+function labCompleted() {
+    return labProgress.closed === true;
+}
+
+
+// ==========================================
+// API REQUEST
+// ==========================================
+
+async function apiRequest(endpoint,options = {}) {
+
+    const headers = {...(options.headers || {})};
+
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    let response;
+
+    try {
+        response = await fetch(`${API_URL}${endpoint}`,{
+            ...options,
+            headers
+        });
+
+    } catch {
+        throw new Error(
+            "Cannot connect to the backend. Make sure FastAPI is running at http://127.0.0.1:8000. Also check that CORS allows http://127.0.0.1:5500."
+        );
+    }
+
+    let data = {};
+
+    try {
+        data = await response.json();
+    } catch {
+        data = {};
+    }
+
+    return {
+        status:response.status,
+        ok:response.ok,
+        data
+    };
+}
+
+
+// ==========================================
+// HTML ESCAPING
+// ==========================================
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#039;"
+        })[character]
+    );
+}
+
+
+// ==========================================
+// SCREEN MANAGEMENT
+// ==========================================
+
+function showOnly(screenId) {
+
+    [
+        "introView",
+        "loginView",
+        "gateView",
+        "appView"
+    ].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+    });
+
+    document.getElementById(screenId).classList.remove("hidden");
+}
+
+document.getElementById("startLab").addEventListener("click",() => {
+    showGate();
+});
+
+document.getElementById("backToIntro").addEventListener("click",() => {
+    document.getElementById("loginError").textContent = "";
+    showOnly("introView");
+});
+
+
+// ==========================================
+// INSTRUCTION GATE
+// ==========================================
+
+function showGate() {
+
+    showOnly("gateView");
+
+    const heading = document.getElementById("gateHeading");
+    const description = document.getElementById("gateDescription");
+    const title = document.getElementById("gateInstructionTitle");
+    const instruction = document.getElementById("gateInstructionText");
+    const label = document.getElementById("gateStepLabel");
+
+    const dots = [
+        document.getElementById("gateDot1"),
+        document.getElementById("gateDot2"),
+        document.getElementById("gateDot3")
+    ];
+
+    dots.forEach((dot,index) => {
+        dot.classList.toggle("done",index < labProgress.stage);
+        dot.classList.toggle("current",index === labProgress.stage);
+    });
+
+    if (labProgress.stage === 0) {
+
+        heading.textContent = "Step 1 · Authorized Access";
+
+        description.textContent =
+            "Begin by signing in as Sara, an Analyst. Explore the records assigned to her account and understand how normal authorized access works.";
+
+        title.textContent = "First, log in as Sara";
+
+        instruction.textContent =
+            "Use Sara's Analyst credentials. She should be able to access her own assigned investigation records. Once you have explored her dashboard, sign out to continue.";
+
+        label.textContent = "STEP 1 · NORMAL ACCESS";
+
+    } else if (labProgress.stage === 1) {
+
+        heading.textContent = "Step 2 · Vulnerability Reproduction";
+
+        description.textContent =
+            "Sara's authorized access demonstration is complete. Now investigate whether another Analyst can access her record.";
+
+        title.textContent = "Now log in as Ali";
+
+        instruction.textContent =
+            "Use Ali's Analyst account. His dashboard contains an integrated access-control test panel. Enter Sara's Case ID (2), test the endpoint, review the HTTP response and observe the unauthorized record if access is permitted. Then sign out to continue.";
+
+        label.textContent = "STEP 2 · BROKEN ACCESS CONTROL";
+
+    } else if (labProgress.stage === 2) {
+
+        heading.textContent = "Step 3 · Security Remediation";
+
+        description.textContent =
+            "The access-control vulnerability has been reproduced. The incident now requires investigation and a remediation assessment.";
+
+        title.textContent = "Now log in as Supervisor";
+
+        instruction.textContent =
+            "Review the incident evidence, identify the root cause, assess the recommended authorization fix, complete the knowledge check and verification checklist, then close the simulation.";
+
+        label.textContent = "STEP 3 · SECURITY REMEDIATION";
+
+    }
+
+    if (labCompleted()) {
+
+        heading.textContent = "Lab Completed";
+
+        description.textContent =
+            "All three phases of the CaseBoard security investigation have been completed.";
+
+        title.textContent = "You can now explore all demo accounts";
+
+        instruction.textContent =
+            "Sign in as Ali, Sara or Supervisor. The sequential restrictions have been removed. Each account will still display only the records allowed by the backend.";
+
+        label.textContent = "ALL PHASES COMPLETED";
+
+    }
+
+}
+
+document.getElementById("gateContinue").addEventListener("click",() => {
+    updateLoginNotice();
+    document.getElementById("loginError").textContent = "";
+    showOnly("loginView");
+});
+
+function updateLoginNotice() {
+
+    const notice = document.getElementById("loginPhaseNotice");
+
+    if (labCompleted()) {
+
+        notice.textContent =
+            "Lab completed. You can sign in using any demo account.";
+
+    } else {
+
+        notice.textContent = {
+            0:"Step 1: Sign in as Sara to explore normal authorized access.",
+            1:"Step 2: Sign in as Ali to reproduce the access-control vulnerability.",
+            2:"Step 3: Sign in as Supervisor to assess the remediation."
+        }[labProgress.stage];
+
+    }
+
+    notice.classList.remove("hidden");
+}
+
+
+// ==========================================
+// LOGIN
+// ==========================================
+
+document.getElementById("loginForm").addEventListener("submit",async function(event) {
+
+    event.preventDefault();
+
+    const username = document.getElementById("username").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+
+    const errorElement = document.getElementById("loginError");
+    const loginButton = document.getElementById("loginBtn");
+
+    errorElement.textContent = "";
+
+    if (!labCompleted()) {
+
+        const expectedUser = {
+            0:"sara",
+            1:"ali",
+            2:"supervisor"
+        }[labProgress.stage];
+
+        if (username !== expectedUser) {
+
+            errorElement.textContent =
+                `This phase requires the ${expectedUser} account. Follow the lab instructions.`;
+
+            return;
+
+        }
+
+    }
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Authenticating...";
+
+    try {
+
+        const formData = new URLSearchParams();
+
+        formData.append("username",username);
+        formData.append("password",password);
+
+        const response = await fetch(`${API_URL}/login`,{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/x-www-form-urlencoded"
+            },
+            body:formData
+        });
+
+        let data = {};
+
+        try {
+            data = await response.json();
+        } catch {
+            data = {};
+        }
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Login failed.");
+        }
+
+        if (!data.access_token) {
+            throw new Error("The server did not return an access token.");
+        }
+
+        token = data.access_token;
+
+        sessionStorage.setItem("caseboard_token",token);
+
+        unauthorizedCase = null;
+
+        await loadApplication();
+
+    } catch(error) {
+
+        errorElement.textContent = error.message;
+
+        clearSession();
+
+    } finally {
+
+        loginButton.disabled = false;
+        loginButton.textContent = "Sign In";
+
+    }
+
+});
+
+
+// ==========================================
+// SESSION CLEARING
+// ==========================================
+
+function clearSession() {
+
+    sessionStorage.removeItem("caseboard_token");
+
+    token = null;
+    currentUser = null;
+    currentCases = [];
+    unauthorizedCase = null;
+
+}
+
+
+// ==========================================
+// LOAD APPLICATION
+// ==========================================
+
+async function loadApplication() {
+
+    try {
+
+        const userResponse = await apiRequest("/me");
+
+        if (!userResponse.ok) {
+            throw new Error("Session expired. Please sign in again.");
+        }
+
+        currentUser = userResponse.data;
+
+        const username = currentUser.username.toLowerCase();
+
+        const casesResponse = await apiRequest("/cases");
+
+        if (!casesResponse.ok || !Array.isArray(casesResponse.data)) {
+            throw new Error("Could not load investigation records.");
+        }
+
+        currentCases = casesResponse.data;
+
+        // Sequential account restrictions before completion.
+
+        if (!labCompleted()) {
+
+            const expectedUser = {
+                0:"sara",
+                1:"ali",
+                2:"supervisor"
+            }[labProgress.stage];
+
+            if (username !== expectedUser) {
+                throw new Error(
+                    "This account is not active in the current lab phase."
+                );
+            }
+
+        }
+
+        document.getElementById("sidebarUsername").textContent =
+            currentUser.username;
+
+        document.getElementById("sidebarRole").textContent =
+            currentUser.role;
+
+        document.getElementById("currentRoleStat").textContent =
+            currentUser.role;
+
+        document.getElementById("accountUsername").textContent =
+            currentUser.username;
+
+        document.getElementById("accountRole").textContent =
+            currentUser.role;
+
+        document.getElementById("accountLabStatus").textContent =
+            labCompleted() ? "Completed" : "In Progress";
+
+        document.getElementById("labCompletedBanner")
+            .classList.toggle("hidden",!labCompleted());
+
+        document.getElementById("remediationNav")
+            .classList.toggle("hidden",username !== "supervisor");
+
+        // The vulnerability demonstration belongs only to Ali's
+        // active Step 2 session. It never changes backend assignments.
+
+        if (
+            username === "ali" &&
+            labProgress.stage === 1 &&
+            !labCompleted()
+        ) {
+            unauthorizedCase = null;
+        } else {
+            unauthorizedCase = null;
+        }
+
+        if (
+            username === "supervisor" &&
+            labProgress.stage === 2 &&
+            !labCompleted()
+        ) {
+            renderRemediation();
+        }
+
+        openDashboard();
+
+    } catch(error) {
+
+        clearSession();
+
+        showOnly("loginView");
+
+        document.getElementById("loginError").textContent =
+            error.message;
+
+    }
+
+}
+
+
+// ==========================================
+// ALI'S DASHBOARD ACCESS TEST
+// ==========================================
+
+function renderAliAccessPanel() {
+
+    const panel = document.getElementById("aliAccessPanel");
+
+    const isAliStepTwo =
+        currentUser &&
+        currentUser.username.toLowerCase() === "ali" &&
+        labProgress.stage === 1 &&
+        !labCompleted();
+
+    panel.classList.toggle("hidden",!isAliStepTwo);
+
+    if (!isAliStepTwo) return;
+
+    const resultBox = document.getElementById("aliTestResult");
+
+    if (labProgress.aliExploitDone && unauthorizedCase) {
+
+        resultBox.innerHTML = `
+            <div class="success-text">
+                <strong>✓ Vulnerability Successfully Reproduced · HTTP 200 OK</strong>
+            </div>
+
+            <p style="margin-top:10px">
+                Ali successfully accessed Sara's Case #2 even though
+                he is not its assigned owner.
+            </p>
+
+            <p style="margin-top:8px">
+                The server returned the requested case data instead of
+                blocking the unauthorized request.
+            </p>
+
+            <p class="warning-text" style="margin-top:10px">
+                This is the broken access-control behavior being demonstrated.
+            </p>
+
+            <button class="primary-btn"
+                    style="margin-top:15px"
+                    id="continueAfterExploit">
+                Continue to Step 3
+            </button>
+        `;
+
+        document.getElementById("continueAfterExploit")
+            .addEventListener("click",logout);
+
+    }
+
+}
+
+document.getElementById("testAliAccess")
+.addEventListener("click",async function() {
+
+    const caseId = Number(document.getElementById("aliCaseId").value);
+
+    const resultBox = document.getElementById("aliTestResult");
+    const button = document.getElementById("testAliAccess");
+
+    if (!Number.isInteger(caseId) || caseId < 1) {
+
+        resultBox.innerHTML = `
+            <span class="warning-text">
+                Enter a valid Case ID.
+            </span>
+        `;
+
+        return;
+
+    }
+
+    if (
+        !currentUser ||
+        currentUser.username.toLowerCase() !== "ali" ||
+        labProgress.stage !== 1
+    ) {
+
+        resultBox.textContent =
+            "This investigation requires Ali's active Step 2 session.";
+
+        return;
+
+    }
+
+    button.disabled = true;
+    button.textContent = "Testing...";
+
+    try {
+
+        const result = await apiRequest(`/vulnerable/cases/${caseId}`);
+
+        if (
+            result.status === 200 &&
+            result.data.accessed_by === "ali" &&
+            caseId === 2
+        ) {
+
+            unauthorizedCase = {
+                case_id:Number(result.data.case_id),
+                title:result.data.title,
+                description:result.data.description,
+                severity:result.data.severity,
+                assigned_to:result.data.assigned_to,
+                unauthorized:true
+            };
+
+            labProgress.aliExploitDone = true;
+
+            saveProgress();
+
+            resultBox.innerHTML = `
+                <div class="success-text">
+                    <strong>✓ HTTP 200 OK · Unauthorized Access Reproduced</strong>
+                </div>
+
+                <p style="margin-top:10px">
+                    The server successfully returned Sara's Case #2 to Ali.
+                    This access should not have been permitted.
+                </p>
+
+                <div class="detail-box">
+                    <p><strong>Requested Case:</strong> #${escapeHTML(result.data.case_id)}</p>
+                    <p><strong>Investigation:</strong> ${escapeHTML(result.data.title)}</p>
+                    <p><strong>Assigned User ID:</strong> ${escapeHTML(result.data.assigned_to)}</p>
+                    <p><strong>Requesting User:</strong> Ali</p>
+                    <p><strong>HTTP Response:</strong>
+                       <span class="success-text">200 OK</span>
+                    </p>
+                </div>
+
+                <pre>${escapeHTML(JSON.stringify(result.data,null,2))}</pre>
+
+                <div class="access-explanation">
+                    <strong class="danger-text">Why is this a vulnerability?</strong><br>
+                    The API verified Ali's identity but failed to verify
+                    whether Case #2 belonged to him.
+
+                    <br><br>
+
+                    The endpoint returned HTTP 200 OK and exposed Sara's
+                    investigation data. A secure implementation should
+                    check the case owner before returning the record.
+                </div>
+
+                <p class="success-text" style="margin-top:14px">
+                    ✓ Sara's Case #2 has been added to the demonstration
+                    view on Ali's dashboard.
+                </p>
+
+                <button class="primary-btn"
+                        style="margin-top:15px"
+                        id="continueAfterExploit">
+                    Continue to Step 3
+                </button>
+            `;
+
+            document.getElementById("continueAfterExploit")
+                .addEventListener("click",logout);
+
+            // Refresh dashboard tables so Sara's case appears
+            // beside Ali's assigned cases.
+
+            renderCases();
+
+        } else {
+
+            resultBox.innerHTML = `
+                <span class="danger-text">
+                    Access test did not reproduce the expected result.
+                    HTTP ${result.status}
+                </span>
+
+                <p style="margin-top:8px">
+                    ${escapeHTML(result.data.detail || "Use Sara's Case ID: 2.")}
+                </p>
+            `;
+
+        }
+
+    } catch(error) {
+
+        resultBox.innerHTML = `
+            <span class="danger-text">
+                Request failed: ${escapeHTML(error.message)}
+            </span>
+        `;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Test Access";
+
+    }
+
+});
+
+
+// ==========================================
+// OPEN DASHBOARD
+// ==========================================
+
+function openDashboard() {
+
+    showOnly("appView");
+
+    renderAliAccessPanel();
+    renderCases();
+
+    showPage("overview");
+
+}
+
+
+// ==========================================
+// RENDER CASES
+// ==========================================
+
+function renderCases() {
+
+    // Normal cases always come from the authorized /cases endpoint.
+
+    const displayedCases = [...currentCases];
+
+    // Sara's case is appended only to Ali's Step 2 demonstration view.
+    // It is never added to the backend or currentCases.
+
+    if (
+        currentUser &&
+        currentUser.username.toLowerCase() === "ali" &&
+        labProgress.stage === 1 &&
+        !labCompleted() &&
+        unauthorizedCase
+    ) {
+        displayedCases.push(unauthorizedCase);
+    }
+
+    // Accessible Cases counts only backend-authorized records.
+
+    document.getElementById("totalCases").textContent =
+        currentCases.length;
+
+    document.getElementById("highCases").textContent =
+        currentCases.filter(item => item.severity === "High").length;
+
+    const overviewBody = document.getElementById("overviewCases");
+    const investigationBody = document.getElementById("investigationCases");
+
+    overviewBody.innerHTML = "";
+    investigationBody.innerHTML = "";
+
+    const showUnauthorized = displayedCases.some(
+        item => item.unauthorized === true
+    );
+
+    document.getElementById("unauthorizedNotice")
+        .classList.toggle("hidden",!showUnauthorized);
+
+    if (displayedCases.length === 0) {
+
+        overviewBody.innerHTML =
+            `<tr><td colspan="4">No accessible cases found.</td></tr>`;
+
+        investigationBody.innerHTML =
+            `<tr><td colspan="5">No accessible cases found.</td></tr>`;
+
+        return;
+
+    }
+
+    displayedCases.forEach(item => {
+
+        const id = Number(item.case_id);
+        const isUnauthorized = item.unauthorized === true;
+
+        const badge = isUnauthorized
+            ? `<span class="unauthorized-label">UNAUTHORIZED ACCESS</span>`
+            : "";
+
+        const rowClass = isUnauthorized
+            ? "unauthorized-row"
+            : "";
+
+        const overviewRow = document.createElement("tr");
+
+        overviewRow.className = rowClass;
+
+        overviewRow.innerHTML = `
+            <td>#${id}</td>
+
+            <td>
+                ${escapeHTML(item.title)}
+                ${badge}
+            </td>
+
+            <td>
+                <span class="severity ${escapeHTML(item.severity)}">
+                    ${escapeHTML(item.severity)}
+                </span>
+            </td>
+
+            <td>
+                <button class="text-btn"
+                        data-case-id="${id}"
+                        data-unauthorized="${isUnauthorized}">
+                    View Details
+                </button>
+            </td>
+        `;
+
+        overviewBody.appendChild(overviewRow);
+
+
+        const investigationRow = document.createElement("tr");
+
+        investigationRow.className = rowClass;
+
+        investigationRow.innerHTML = `
+            <td>#${id}</td>
+
+            <td>
+                ${escapeHTML(item.title)}
+                ${badge}
+            </td>
+
+            <td>
+                <span class="severity ${escapeHTML(item.severity)}">
+                    ${escapeHTML(item.severity)}
+                </span>
+            </td>
+
+            <td>${escapeHTML(String(item.assigned_to))}</td>
+
+            <td>
+                <button class="text-btn"
+                        data-case-id="${id}"
+                        data-unauthorized="${isUnauthorized}">
+                    Inspect
+                </button>
+            </td>
+        `;
+
+        investigationBody.appendChild(investigationRow);
+
+    });
+
+
+    document.querySelectorAll("[data-case-id]").forEach(button => {
+
+        button.addEventListener("click",() => {
+
+            const caseId = Number(button.dataset.caseId);
+
+            const isUnauthorized =
+                button.dataset.unauthorized === "true";
+
+            viewCase(caseId,isUnauthorized);
+
+        });
+
+    });
+
+}
+
+
+// ==========================================
+// CASE DETAILS
+// ==========================================
+
+async function viewCase(caseId,isUnauthorized = false) {
+
+    showPage("investigations");
+
+    const box = document.getElementById("caseDetails");
+
+    box.classList.remove("hidden");
+    box.textContent = "Loading case details...";
+
+    // Display the demonstration record locally.
+    // Do not request /cases/2 for this special row.
+
+    if (
+        isUnauthorized &&
+        unauthorizedCase &&
+        unauthorizedCase.case_id === caseId
+    ) {
+
+        const item = unauthorizedCase;
+
+        box.innerHTML = `
+            <h3>
+                ${escapeHTML(item.title)}
+                <span class="unauthorized-label">UNAUTHORIZED ACCESS</span>
+            </h3>
+
+            <p><strong>Case ID:</strong> #${Number(item.case_id)}</p>
+            <p><strong>Description:</strong> ${escapeHTML(item.description)}</p>
+            <p><strong>Severity:</strong> ${escapeHTML(item.severity)}</p>
+            <p><strong>Assigned User ID:</strong> ${Number(item.assigned_to)}</p>
+
+            <div class="access-explanation">
+                <strong class="danger-text">Security finding</strong><br>
+                Ali accessed this record even though it belongs to Sara.
+                The vulnerable endpoint returned HTTP 200 OK without
+                verifying record ownership.
+            </div>
+        `;
+
+        return;
+
+    }
+
+    try {
+
+        const result = await apiRequest(`/cases/${caseId}`);
+
+        if (!result.ok) {
+
+            box.innerHTML = `
+                <span class="danger-text">
+                    Access denied or case not found.
+                </span>
+
+                <p>
+                    ${escapeHTML(result.data.detail || "Request failed.")}
+                </p>
+            `;
+
+            return;
+
+        }
+
+        const item = result.data;
+
+        box.innerHTML = `
+            <h3>${escapeHTML(item.title)}</h3>
+
+            <p><strong>Case ID:</strong> #${Number(item.case_id)}</p>
+
+            <p><strong>Description:</strong>
+                ${escapeHTML(item.description)}
+            </p>
+
+            <p><strong>Severity:</strong>
+                ${escapeHTML(item.severity)}
+            </p>
+
+            <p><strong>Assigned User ID:</strong>
+                ${Number(item.assigned_to)}
+            </p>
+        `;
+
+    } catch(error) {
+
+        box.textContent = error.message;
+
+    }
+
+}
+
+
+// ==========================================
+// SUPERVISOR REMEDIATION
+// ==========================================
+
+function updateTaskStatus(elementId,complete) {
+
+    const element = document.getElementById(elementId);
+
+    element.textContent = complete ? "COMPLETED" : "PENDING";
+    element.classList.toggle("done",complete);
+
+}
+
+function renderRemediation() {
+
+    updateTaskStatus("triageStatus",labProgress.triage);
+    updateTaskStatus("rootStatus",labProgress.rootCause);
+    updateTaskStatus("remediationStatus",labProgress.remediation);
+    updateTaskStatus("verificationStatus",labProgress.verification);
+    updateTaskStatus("closureStatus",labProgress.closed);
+
+    const completedTasks = [
+        labProgress.triage,
+        labProgress.rootCause,
+        labProgress.remediation,
+        labProgress.verification
+    ].filter(Boolean).length;
+
+    document.getElementById("remediationProgress").textContent =
+        `${completedTasks * 25}%`;
+
+    document.getElementById("incidentStatus").textContent =
+        labProgress.closed ? "Simulation Completed" : "Open";
+
+    document.getElementById("finalReport")
+        .classList.toggle("hidden",!labProgress.verification);
+
+    document.getElementById("completedReport")
+        .classList.toggle("hidden",!labProgress.closed);
+
+    document.getElementById("completeTriage").disabled =
+        labProgress.triage;
+
+    document.getElementById("completeRootCause").disabled =
+        labProgress.rootCause;
+
+    document.getElementById("completeRemediation").disabled =
+        labProgress.remediation;
+
+    const canStartVerification =
+        labProgress.triage &&
+        labProgress.rootCause &&
+        labProgress.remediation;
+
+    document.getElementById("verificationQuestion")
+        .classList.toggle(
+            "hidden",
+           !canStartVerification || labProgress.verificationQuestionPassed
+        );
+
+    document.getElementById("submitVerificationAnswer").disabled =
+        labProgress.verificationQuestionPassed;
+
+    document.getElementById("verificationChecklist")
+        .classList.toggle(
+            "hidden",
+           !labProgress.verificationQuestionPassed
+        );
+
+    // Restore saved checkbox states.
+
+    document.querySelectorAll(".verification-check").forEach(check => {
+
+        check.checked =
+            labProgress.verificationChecks[check.value] === true;
+
+        check.disabled = labProgress.verification;
+
+    });
+
+    document.getElementById("completeVerification").disabled =
+        labProgress.verification;
+
+    document.getElementById("closeIncident").disabled =
+        !(
+            labProgress.triage &&
+            labProgress.rootCause &&
+            labProgress.remediation &&
+            labProgress.verification
+        ) || labProgress.closed;
+
+    document.getElementById("closeIncident").textContent =
+        labProgress.closed
+        ? "Assessment Completed"
+        : "Complete Assessment & Close Simulation";
+
+}
+
+
+// STEP 1: TRIAGE
+
+document.getElementById("completeTriage").addEventListener("click",() => {
+
+    labProgress.triage = true;
+
+    saveProgress();
+    renderRemediation();
+
+});
+
+
+// STEP 2: ROOT CAUSE
+
+document.getElementById("completeRootCause").addEventListener("click",() => {
+
+    const answer = document.getElementById("rootCauseSelect").value;
+    const feedback = document.getElementById("rootCauseFeedback");
+
+    if (answer !== "ownership") {
+
+        feedback.innerHTML = `
+            <span class="danger-text">
+                Incorrect assessment. Review the incident evidence
+                and identify the missing authorization control.
+            </span>
+        `;
+
+        return;
+
+    }
+
+    labProgress.rootCause = true;
+
+    saveProgress();
+
+    feedback.innerHTML = `
+        <span class="success-text">
+            Correct. The vulnerable endpoint does not verify
+            resource ownership before returning case data.
+        </span>
+    `;
+
+    renderRemediation();
+
+});
+
+
+// STEP 3: REMEDIATION
+
+document.getElementById("completeRemediation").addEventListener("click",() => {
+
+    labProgress.remediation = true;
+
+    saveProgress();
+    renderRemediation();
+
+});
+
+
+// STEP 4A: MCQ
+
+document.getElementById("submitVerificationAnswer")
+.addEventListener("click",() => {
+
+    const selected = document.querySelector(
+        'input[name="verificationAnswer"]:checked'
+    );
+
+    const feedback = document.getElementById("mcqFeedback");
+
+    if (!selected) {
+
+        feedback.innerHTML =
+            `<span class="warning-text">Select an answer first.</span>`;
+
+        return;
+
+    }
+
+    if (selected.value !== "403") {
+
+        feedback.innerHTML = `
+            <span class="danger-text">
+                Incorrect. Remember: the user is authenticated,
+                but does not have permission to access this resource.
+            </span>
+        `;
+
+        return;
+
+    }
+
+    labProgress.verificationQuestionPassed = true;
+
+    saveProgress();
+
+    feedback.innerHTML = `
+        <span class="success-text">
+            Correct. HTTP 403 Forbidden is the expected response.
+            Now complete the verification checklist below.
+        </span>
+    `;
+
+    renderRemediation();
+
+});
+
+
+// STEP 4B: SAVE CHECKLIST PROGRESS
+
+document.querySelectorAll(".verification-check")
+.forEach(check => {
+
+    check.addEventListener("change",() => {
+
+        labProgress.verificationChecks[check.value] =
+            check.checked;
+
+        saveProgress();
+
+    });
+
+});
+
+
+// STEP 4C: COMPLETE VERIFICATION
+
+document.getElementById("completeVerification")
+.addEventListener("click",() => {
+
+    const checks = [
+        ...document.querySelectorAll(".verification-check")
+    ];
+
+    const allChecked =
+        checks.length === 4 &&
+        checks.every(check => check.checked);
+
+    const feedback = document.getElementById("verificationFeedback");
+
+    if (!allChecked) {
+
+        feedback.innerHTML = `
+            <span class="warning-text">
+                Review all four verification criteria before completing
+                this assessment.
+            </span>
+        `;
+
+        return;
+
+    }
+
+    labProgress.verification = true;
+
+    saveProgress();
+
+    feedback.innerHTML = `
+        <span class="success-text">
+            Verification criteria reviewed successfully.
+            This is an assessment simulation, not a live patched API test.
+        </span>
+    `;
+
+    renderRemediation();
+
+});
+
+
+// STEP 5: CLOSURE
+
+document.getElementById("closeIncident").addEventListener("click",() => {
+
+    if (
+        !labProgress.triage ||
+        !labProgress.rootCause ||
+        !labProgress.remediation ||
+        !labProgress.verification
+    ) {
+        return;
+    }
+
+    labProgress.closed = true;
+    labProgress.stage = 3;
+
+    saveProgress();
+
+    renderRemediation();
+
+    document.getElementById("closureFeedback").innerHTML = `
+        <span class="success-text">
+            Incident assessment completed. Simulation closed.
+            You can now sign in using any demo account.
+        </span>
+    `;
+
+    document.getElementById("labCompletedBanner")
+        .classList.remove("hidden");
+
+    document.getElementById("accountLabStatus").textContent =
+        "Completed";
+
+});
+
+
+// ==========================================
+// PAGE NAVIGATION
+// ==========================================
+
+const pageInfo = {
+
+    overview:["Overview","Investigation workspace"],
+
+    investigations:["Investigations","Review available investigation records"],
+
+    remediation:["Security Remediation","Incident investigation and remediation assessment"],
+
+    account:["My Account","Authenticated account information"]
+
+};
+
+function showPage(pageName) {
+
+    if (
+        pageName === "remediation" &&
+        (!currentUser || currentUser.role !== "Supervisor")
+    ) {
+        return;
+    }
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    document.getElementById(`${pageName}Page`)
+        .classList.add("active");
+
+    const navButton = document.querySelector(
+        `.nav-btn[data-page="${pageName}"]`
+    );
+
+    if (navButton) {
+        navButton.classList.add("active");
+    }
+
+    document.getElementById("pageHeading").textContent =
+        pageInfo[pageName][0];
+
+    document.getElementById("pageSubtitle").textContent =
+        pageInfo[pageName][1];
+
+}
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+
+    button.addEventListener("click",() => {
+        showPage(button.dataset.page);
+    });
+
+});
+
+
+// ==========================================
+// LOGOUT & PHASE PROGRESSION
+// ==========================================
+
+function logout() {
+
+    if (currentUser && !labCompleted()) {
+
+        const username = currentUser.username.toLowerCase();
+
+        // Sara completes Step 1.
+
+        if (username === "sara" && labProgress.stage === 0) {
+
+            labProgress.stage = 1;
+
+            saveProgress();
+
+            clearSession();
+
+            showGate();
+
+            return;
+
+        }
+
+        // Ali can progress only after reproducing the vulnerability.
+
+        if (
+            username === "ali" &&
+            labProgress.stage === 1 &&
+            labProgress.aliExploitDone
+        ) {
+
+            labProgress.stage = 2;
+
+            saveProgress();
+
+            clearSession();
+
+            showGate();
+
+            return;
+
+        }
+
+        // Supervisor can return later without losing progress.
+
+        if (
+            username === "supervisor" &&
+            labProgress.stage === 2
+        ) {
+
+            clearSession();
+
+            showGate();
+
+            return;
+
+        }
+
+    }
+
+    clearSession();
+
+    if (labCompleted()) {
+
+        updateLoginNotice();
+
+        document.getElementById("loginError").textContent = "";
+
+        showOnly("loginView");
+
+        return;
+
+    }
+
+    showGate();
+
+}
+
+document.getElementById("logoutBtn")
+.addEventListener("click",logout);
+
+
+// ==========================================
+// RESTORE SESSION / INITIAL SCREEN
+// ==========================================
+
+if (token) {
+
+    loadApplication();
+
+} else if (labProgress.stage > 0 && !labCompleted()) {
+
+    showGate();
+
+} else if (labCompleted()) {
+
+    updateLoginNotice();
+
+    showOnly("loginView");
+
+} else {
+
+    showOnly("introView");
+
+}
+
+</script>
+
+</body>
+</html>
