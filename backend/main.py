@@ -51,6 +51,7 @@ app.add_middleware(
         "http://localhost:5500",
         "http://127.0.0.1:5501",
         "http://localhost:5501",
+        "https://caseboard-frontend.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -257,3 +258,4 @@ def get_vulnerable_case(
         "assigned_to": case.assigned_to,
         "accessed_by": current_user.username
     }
+
